@@ -1,0 +1,89 @@
+### Constraint
+
+1. Primary Key--> we cannot insert duplicate values.
+--> we cannot keep it null
+
+command to drop primary key--
+- alter table emp drop primary key.
+
+syntax--> 
+create table emp(eno int primary key, name varchar(20));
+
+----------------------
+
+2. Unique key--> 
+--> we cannot insert duplicate record.
+--> we can keep it null.
+
+syntax--> 
+create table emp(eno int unique key, name varchar(20));
+
+-------------------------------------
+
+
+3. Auto Increment--> It increase the value automatically
+
+syntax-->  create table emp(eno int primary key auto_increment, name varchar(20));
+
+execute--> 
+insert into emp(name) values("Raj");
+
+select * from emp;
+
+------------------------------------------
+4. default --> We can set default value to a column
+
+ create table emp(eno int primary key auto_increment, name varchar(20), city varchar(30) default "Pune");
+Query OK, 0 rows affected (0.06 sec)
+
+mysql> insert into emp(name) values("Raj");
+Query OK, 1 row affected (0.05 sec)
+
+mysql> select * from emp;
++-----+------+------+
+| eno | name | city |
++-----+------+------+
+|   1 | Raj  | Pune |
++-----+------+------+
+1 row in set (0.00 sec)
+
+mysql> insert into emp(name,city) values("Raj","PCMC");
+Query OK, 1 row affected (0.04 sec)
+
+mysql> select * from emp;
++-----+------+------+
+| eno | name | city |
++-----+------+------+
+|   1 | Raj  | Pune |
+|   2 | Raj  | PCMC |
++-----+------+------+
+2 rows in set (0.00 sec)
+-----------------------------------------------------------
+
+5. check --> we can apply condition
+
+mysql> create table emp(eno int primary key auto_increment, name varchar(20), age int check(age>18) );
+Query OK, 0 rows affected (0.07 sec)
+
+mysql> insert into emp values(101, "Akshay", 10);
+ERROR 3819 (HY000): Check constraint 'emp_chk_1' is violated.
+mysql> insert into emp values(101, "Akshay", 20);
+Query OK, 1 row affected (0.04 sec)
+
+mysql> select * from emp;
++-----+--------+------+
+| eno | name   | age  |
++-----+--------+------+
+| 101 | Akshay |   20 |
++-----+--------+------+
+1 row in set (0.00 sec)
+
+----------------------------------------------------------------------------
+
+6. not null --> It prevents to insert null values
+--> alter table emp modify name varchar(20) not null;
+
+mysql> insert into emp(age) values(24);
+ERROR 1364 (HY000): Field 'name' doesn't have a default value
+
+----------------------------------------------------------

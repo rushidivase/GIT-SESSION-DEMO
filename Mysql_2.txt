@@ -1,0 +1,449 @@
+Database changed
+mysql> CREATE TABLE departments ( id INT AUTO_INCREMENT PRIMARY KEY, name
+    -> VARCHAR(100) UNIQUE, location VARCHAR(255) );
+Query OK, 0 rows affected (0.03 sec)
+
+mysql> CREATE TABLE employees ( id INT AUTO_INCREMENT PRIMARY KEY, name
+    -> VARCHAR(100), department_id INT, position VARCHAR(100), FOREIGN KEY
+    -> use cardinality;^C
+mysql> ^C
+mysql> CREATE TABLE employees ( id INT AUTO_INCREMENT PRIMARY KEY, name
+    -> VARCHAR(100), department_id INT, position VARCHAR(100), FOREIGN KEY
+    -> (department_id) REFERENCES departments(id) );
+Query OK, 0 rows affected (0.04 sec)
+
+mysql> desc departments;
++----------+--------------+------+-----+---------+----------------+
+| Field    | Type         | Null | Key | Default | Extra          |
++----------+--------------+------+-----+---------+----------------+
+| id       | int          | NO   | PRI | NULL    | auto_increment |
+| name     | varchar(100) | YES  | UNI | NULL    |                |
+| location | varchar(255) | YES  |     | NULL    |                |
++----------+--------------+------+-----+---------+----------------+
+3 rows in set (0.04 sec)
+
+mysql> desc employees;
++---------------+--------------+------+-----+---------+----------------+
+| Field         | Type         | Null | Key | Default | Extra          |
++---------------+--------------+------+-----+---------+----------------+
+| id            | int          | NO   | PRI | NULL    | auto_increment |
+| name          | varchar(100) | YES  |     | NULL    |                |
+| department_id | int          | YES  | MUL | NULL    |                |
+| position      | varchar(100) | YES  |     | NULL    |                |
++---------------+--------------+------+-----+---------+----------------+
+4 rows in set (0.00 sec)
+
+mysql> INSERT INTO departments (name, location) VALUES ('Engineering', 'Building A');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> INSERT INTO departments (name, location) VALUES ('Sales', 'Building B');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> INSERT INTO employees (name, department_id, position) VALUES ('John Doe', 1,
+    -> 'Software Engineer');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> INSERT INTO employees (name, department_id, position) VALUES ('Jane Smith', 1,
+    -> 'Product Manager');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> INSERT INTO employees (name, department_id, position) VALUES ('Bob Johnson', 2,
+    -> 'Sales Representative');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> select * from departments;
++----+-------------+------------+
+| id | name        | location   |
++----+-------------+------------+
+|  1 | Engineering | Building A |
+|  2 | Sales       | Building B |
++----+-------------+------------+
+2 rows in set (0.00 sec)
+
+mysql> select * from employees;
++----+-------------+---------------+----------------------+
+| id | name        | department_id | position             |
++----+-------------+---------------+----------------------+
+|  1 | John Doe    |             1 | Software Engineer    |
+|  2 | Jane Smith  |             1 | Product Manager      |
+|  3 | Bob Johnson |             2 | Sales Representative |
++----+-------------+---------------+----------------------+
+3 rows in set (0.00 sec)
+
+mysql> select employees.*, departments.* from employee join departments on employees.department_id= departments.id;
+ERROR 1146 (42S02): Table 'cardinality.employee' doesn't exist
+mysql> select employees.*, departments.* from employees join departments on employees.department_id= departments.id;
++----+-------------+---------------+----------------------+----+-------------+------------+
+| id | name        | department_id | position             | id | name        | location   |
++----+-------------+---------------+----------------------+----+-------------+------------+
+|  1 | John Doe    |             1 | Software Engineer    |  1 | Engineering | Building A |
+|  2 | Jane Smith  |             1 | Product Manager      |  1 | Engineering | Building A |
+|  3 | Bob Johnson |             2 | Sales Representative |  2 | Sales       | Building B |
++----+-------------+---------------+----------------------+----+-------------+------------+
+3 rows in set (0.00 sec)
+
+mysql> select employees.name as ename, employees.position, departments.name as dname, department.location from employees join departments on employees.department_id= departments.id;
+ERROR 1054 (42S22): Unknown column 'department.location' in 'field list'
+mysql> select employees.name as ename, employees.position, departments.name as dname, departments.location from employees join departments on employees.department_id= departments.id;
++-------------+----------------------+-------------+------------+
+| ename       | position             | dname       | location   |
++-------------+----------------------+-------------+------------+
+| John Doe    | Software Engineer    | Engineering | Building A |
+| Jane Smith  | Product Manager      | Engineering | Building A |
+| Bob Johnson | Sales Representative | Sales       | Building B |
++-------------+----------------------+-------------+------------+
+3 rows in set (0.00 sec)
+
+mysql> select employees.name as ename, employees.position, departments.name as dname, departments.location from employees join departments on employees.department_id= departments.id where departments.name='sales';
++-------------+----------------------+-------+------------+
+| ename       | position             | dname | location   |
++-------------+----------------------+-------+------------+
+| Bob Johnson | Sales Representative | Sales | Building B |
++-------------+----------------------+-------+------------+
+1 row in set (0.00 sec)
+
+mysql> select employees.name as ename, employees.position, departments.name as dname, departments.location from employees join departments on employees.department_id= departments.id where employees.name='Bob Johnson';
++-------------+----------------------+-------+------------+
+| ename       | position             | dname | location   |
++-------------+----------------------+-------+------------+
+| Bob Johnson | Sales Representative | Sales | Building B |
++-------------+----------------------+-------+------------+
+1 row in set (0.00 sec)
+
+mysql>
+
+------------------------------------------------------------------------------------------------
+in, any, all
+
+mysql> CREATE TABLE Students (
+    ->     id INT PRIMARY KEY,
+    ->     name VARCHAR(50),
+    ->     marks INT,
+    ->     city VARCHAR(50)
+    -> );
+Query OK, 0 rows affected (0.06 sec)
+
+mysql> INSERT INTO Students (id, name, marks, city) VALUES
+    -> (1, 'Amit', 85, 'Pune'),
+    -> (2, 'Riya', 40, 'Mumbai'),
+    -> (3, 'John', 65, 'Pune'),
+    -> (4, 'Neha', 90, 'Delhi');
+Query OK, 4 rows affected (0.04 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql> select * from students;
++----+------+-------+--------+
+| id | name | marks | city   |
++----+------+-------+--------+
+|  1 | Amit |    85 | Pune   |
+|  2 | Riya |    40 | Mumbai |
+|  3 | John |    65 | Pune   |
+|  4 | Neha |    90 | Delhi  |
++----+------+-------+--------+
+4 rows in set (0.00 sec)
+
+mysql> select * from students;
++----+------+-------+--------+
+| id | name | marks | city   |
++----+------+-------+--------+
+|  1 | Amit |    85 | Pune   |
+|  2 | Riya |    40 | Mumbai |
+|  3 | John |    65 | Pune   |
+|  4 | Neha |    90 | Delhi  |
++----+------+-------+--------+
+4 rows in set (0.00 sec)
+
+mysql> select * from students where id in (1,2);
++----+------+-------+--------+
+| id | name | marks | city   |
++----+------+-------+--------+
+|  1 | Amit |    85 | Pune   |
+|  2 | Riya |    40 | Mumbai |
++----+------+-------+--------+
+2 rows in set (0.00 sec)
+
+mysql> select * from students where city in ("pune","Mumbai");
++----+------+-------+--------+
+| id | name | marks | city   |
++----+------+-------+--------+
+|  1 | Amit |    85 | Pune   |
+|  2 | Riya |    40 | Mumbai |
+|  3 | John |    65 | Pune   |
++----+------+-------+--------+
+3 rows in set (0.00 sec)
+
+mysql> select * from students where marks > any (select marks from students where city='mumbai');
++----+------+-------+-------+
+| id | name | marks | city  |
++----+------+-------+-------+
+|  1 | Amit |    85 | Pune  |
+|  3 | John |    65 | Pune  |
+|  4 | Neha |    90 | Delhi |
++----+------+-------+-------+
+3 rows in set (0.06 sec)
+
+mysql> select * from students where marks > all (select marks from students where city='mumbai');
++----+------+-------+-------+
+| id | name | marks | city  |
++----+------+-------+-------+
+|  1 | Amit |    85 | Pune  |
+|  3 | John |    65 | Pune  |
+|  4 | Neha |    90 | Delhi |
++----+------+-------+-------+
+3 rows in set (0.00 sec)
+
+mysql> delete from students;
+Query OK, 4 rows affected (0.01 sec)
+
+mysql> INSERT INTO Students (id, name, marks, city) VALUES
+    -> (1, 'Amit', 85, 'Pune'),
+    -> (2, 'Riya', 40, 'Mumbai'),
+    -> (3, 'Rahul', 40, 'Mumbai'),
+    -> (4, 'Sneha', 55, 'Mumbai'),
+    -> (5, 'John', 65, 'Pune'),
+    -> (6, 'Neha', 90, 'Delhi'),
+    -> (7, 'Anita', 55, 'Pune'),
+    -> (8, 'Vikas', 40, 'Mumbai');
+Query OK, 8 rows affected (0.04 sec)
+Records: 8  Duplicates: 0  Warnings: 0
+
+mysql> select * from students where marks > any (select marks from students where city='mumbai');
++----+-------+-------+--------+
+| id | name  | marks | city   |
++----+-------+-------+--------+
+|  1 | Amit  |    85 | Pune   |
+|  4 | Sneha |    55 | Mumbai |
+|  5 | John  |    65 | Pune   |
+|  6 | Neha  |    90 | Delhi  |
+|  7 | Anita |    55 | Pune   |
++----+-------+-------+--------+
+5 rows in set (0.00 sec)
+
+mysql> select * from students where marks > all (select marks from students where city='mumbai');
++----+------+-------+-------+
+| id | name | marks | city  |
++----+------+-------+-------+
+|  1 | Amit |    85 | Pune  |
+|  5 | John |    65 | Pune  |
+|  6 | Neha |    90 | Delhi |
++----+------+-------+-------+
+3 rows in set (0.00 sec)
+
+----------------------------------------------------------------------------------------------------
+composite Primary key/ composite key--> Primary key combinely on two columns
+ON DELETE CASCADE--> 
+
+------------------------------------------------------------------------------------------
+CREATE TABLE students ( id INT AUTO_INCREMENT PRIMARY KEY, name
+    -> VARCHAR(100), email VARCHAR(100) UNIQUE );
+Query OK, 0 rows affected (0.08 sec)
+
+mysql> CREATE TABLE student_course ( student_id INT, course_id INT, PRIMARY KEY
+    -> (student_id, course_id), FOREIGN KEY (student_id) REFERENCES students(id), FOREIGN KEY (course_id) REFERENCES courses(id));
+ERROR 1824 (HY000): Failed to open the referenced table 'courses'
+mysql> CREATE TABLE courses ( id INT AUTO_INCREMENT PRIMARY KEY, name
+    -> VARCHAR(100), code VARCHAR(10) UNIQUE );
+Query OK, 0 rows affected (0.08 sec)
+
+mysql> CREATE TABLE student_course (student_id INT, course_id INT, FOREIGN KEY student_id REFERENCES students(id), FOREIGN KEY course_id REFERENCES courses(id));
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'REFERENCES students(id), FOREIGN KEY course_id REFERENCES courses(id))' at line 1
+mysql> CREATE TABLE student_course (
+    ->     student_id INT,
+    ->     course_id INT,
+    ->     PRIMARY KEY (student_id, course_id),
+    ->     FOREIGN KEY (student_id) REFERENCES students(id),
+    ->     FOREIGN KEY (course_id) REFERENCES courses(id)
+    -> );
+Query OK, 0 rows affected (0.07 sec)
+
+mysql> INSERT INTO students (name, email) VALUES ('John Doe', 'john@example.com');
+Query OK, 1 row affected (0.04 sec)
+
+mysql> INSERT INTO students (name, email) VALUES ('Jane Smith', 'jane@example.com');
+Query OK, 1 row affected (0.05 sec)
+
+mysql> INSERT INTO courses (name, code) VALUES ('Introduction to Programming', 'CS101');
+Query OK, 1 row affected (0.05 sec)
+
+mysql> INSERT INTO courses (name, code) VALUES ('Database Management', 'CS201');
+Query OK, 1 row affected (0.05 sec)
+
+mysql>
+mysql> select * from students;
++----+------------+------------------+
+| id | name       | email            |
++----+------------+------------------+
+|  1 | John Doe   | john@example.com |
+|  2 | Jane Smith | jane@example.com |
++----+------------+------------------+
+2 rows in set (0.00 sec)
+
+mysql> select * from courses;
++----+-----------------------------+-------+
+| id | name                        | code  |
++----+-----------------------------+-------+
+|  1 | Introduction to Programming | CS101 |
+|  2 | Database Management         | CS201 |
++----+-----------------------------+-------+
+2 rows in set (0.00 sec)
+
+mysql> select * from student_course;
+Empty set (0.00 sec)
+
+mysql> insert into student_course values(1,1);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> insert into student_course values(1,2);
+Query OK, 1 row affected (0.04 sec)
+
+mysql> insert into student_course values(2,1);
+Query OK, 1 row affected (0.04 sec)
+
+mysql> insert into student_course values(2,2);
+Query OK, 1 row affected (0.04 sec)
+
+mysql> insert into student_course values(2,2);
+ERROR 1062 (23000): Duplicate entry '2-2' for key 'student_course.PRIMARY'
+mysql> select * from student_course;
++------------+-----------+
+| student_id | course_id |
++------------+-----------+
+|          1 |         1 |
+|          2 |         1 |
+|          1 |         2 |
+|          2 |         2 |
++------------+-----------+
+4 rows in set (0.00 sec)
+
+mysql> select * from students;
++----+------------+------------------+
+| id | name       | email            |
++----+------------+------------------+
+|  1 | John Doe   | john@example.com |
+|  2 | Jane Smith | jane@example.com |
++----+------------+------------------+
+2 rows in set (0.00 sec)
+
+mysql> select * from courses;
++----+-----------------------------+-------+
+| id | name                        | code  |
++----+-----------------------------+-------+
+|  1 | Introduction to Programming | CS101 |
+|  2 | Database Management         | CS201 |
++----+-----------------------------+-------+
+2 rows in set (0.00 sec)
+
+mysql> insert into student_course values(1,1);
+ERROR 1062 (23000): Duplicate entry '1-1' for key 'student_course.PRIMARY'
+mysql> select * from student_course;
++------------+-----------+
+| student_id | course_id |
++------------+-----------+
+|          1 |         1 |
+|          2 |         1 |
+|          1 |         2 |
+|          2 |         2 |
++------------+-----------+
+4 rows in set (0.00 sec)
+
+mysql> select students.* from students join student_course on students.id = student_course.student_id;
++----+------------+------------------+
+| id | name       | email            |
++----+------------+------------------+
+|  1 | John Doe   | john@example.com |
+|  1 | John Doe   | john@example.com |
+|  2 | Jane Smith | jane@example.com |
+|  2 | Jane Smith | jane@example.com |
++----+------------+------------------+
+4 rows in set (0.00 sec)
+
+mysql> select students.* from students join student_course on students.id = student_course.student_id where student_course.course_id=2;
++----+------------+------------------+
+| id | name       | email            |
++----+------------+------------------+
+|  1 | John Doe   | john@example.com |
+|  2 | Jane Smith | jane@example.com |
++----+------------+------------------+
+2 rows in set (0.00 sec)
+
+mysql> select courses.* from courses join student_course on courses.id = student_course.course_id where student_course.student_id=1;
++----+-----------------------------+-------+
+| id | name                        | code  |
++----+-----------------------------+-------+
+|  1 | Introduction to Programming | CS101 |
+|  2 | Database Management         | CS201 |
++----+-----------------------------+-------+
+2 rows in set (0.00 sec)
+-----------------------------------------------------------------------------
+
+mysql> start transaction;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> delete from students where marks=40;
+Query OK, 3 rows affected (0.00 sec)
+
+mysql> select * from students;
++----+-------+-------+--------+
+| id | name  | marks | city   |
++----+-------+-------+--------+
+|  1 | Amit  |    85 | Pune   |
+|  4 | Sneha |    55 | Mumbai |
+|  5 | John  |    65 | Pune   |
+|  6 | Neha  |    90 | Delhi  |
+|  7 | Anita |    55 | Pune   |
++----+-------+-------+--------+
+5 rows in set (0.00 sec)
+
+mysql> rollback;
+Query OK, 0 rows affected (0.04 sec)
+
+mysql> select * from students;
++----+-------+-------+--------+
+| id | name  | marks | city   |
++----+-------+-------+--------+
+|  1 | Amit  |    85 | Pune   |
+|  2 | Riya  |    40 | Mumbai |
+|  3 | Rahul |    40 | Mumbai |
+|  4 | Sneha |    55 | Mumbai |
+|  5 | John  |    65 | Pune   |
+|  6 | Neha  |    90 | Delhi  |
+|  7 | Anita |    55 | Pune   |
+|  8 | Vikas |    40 | Mumbai |
++----+-------+-------+--------+
+8 rows in set (0.00 sec)
+
+mysql> start transaction;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> delete from students where marks=40;
+Query OK, 3 rows affected (0.00 sec)
+
+mysql> commit;
+Query OK, 0 rows affected (0.04 sec)
+
+mysql> select * from students;
++----+-------+-------+--------+
+| id | name  | marks | city   |
++----+-------+-------+--------+
+|  1 | Amit  |    85 | Pune   |
+|  4 | Sneha |    55 | Mumbai |
+|  5 | John  |    65 | Pune   |
+|  6 | Neha  |    90 | Delhi  |
+|  7 | Anita |    55 | Pune   |
++----+-------+-------+--------+
+5 rows in set (0.00 sec)
+
+mysql> rollback;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> select * from students;
++----+-------+-------+--------+
+| id | name  | marks | city   |
++----+-------+-------+--------+
+|  1 | Amit  |    85 | Pune   |
+|  4 | Sneha |    55 | Mumbai |
+|  5 | John  |    65 | Pune   |
+|  6 | Neha  |    90 | Delhi  |
+|  7 | Anita |    55 | Pune   |
++----+-------+-------+--------+
+5 rows in set (0.00 sec)
